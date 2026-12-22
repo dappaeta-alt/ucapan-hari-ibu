@@ -109,23 +109,6 @@
       object-fit: contain;
     }
 
-    .hero-photo-placeholder {
-      width: 100%;
-      min-height: 150px;
-      background: #fce7f3;
-      border: 2px dashed var(--pink-border);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px;
-      color: #be185d;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
     .hero-photo-caption {
       font-family: 'Patrick Hand', cursive;
       font-size: 1rem;
@@ -244,24 +227,6 @@
       gap: 16px;
     }
 
-    .memory-upload-bar {
-      display: flex;
-      justify-content: center;
-    }
-
-    .btn-upload {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      color: #fff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 10px 18px;
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 5px 12px rgba(168, 85, 247, 0.28);
-    }
-
     .memory-grid {
       display: flex;
       flex-direction: column;
@@ -279,7 +244,7 @@
     .memory-card img {
       display: block;
       width: 100%;
-      height: auto; /* Menyesuaikan rasio foto asli */
+      height: auto;
       border-radius: 10px;
     }
 
@@ -341,15 +306,45 @@
       letter-spacing: 0.5px;
     }
 
-    /* === BUKET BUNGA POP-UP === */
+    /* === BUKET BUNGA & BINGKAI KISI OVAL DI TENGAH === */
     .popup-stage {
       position: relative;
       width: 100%;
-      height: 190px;
+      flex: 1;
+      min-height: 200px;
       display: flex;
       justify-content: center;
-      align-items: flex-end;
+      align-items: center;
       z-index: 10;
+    }
+
+    .center-oval-frame {
+      width: 155px;
+      height: 195px;
+      border-radius: 50%;
+      padding: 6px;
+      background: #fffdf5;
+      border: 4px dashed var(--pink-border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 5;
+    }
+
+    .center-oval-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .center-oval-frame.hide {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
     }
 
     .bouquet {
@@ -362,6 +357,7 @@
       pointer-events: none;
       transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
       transform-origin: bottom center;
+      z-index: 6;
     }
 
     .bouquet.show {
@@ -528,10 +524,6 @@
       0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot)); opacity: 0; }
     }
-
-    input[type="file"] {
-      display: none;
-    }
   </style>
 </head>
 <body>
@@ -541,15 +533,8 @@
     <!-- 1. Panel Tarik ke Bawah (Surat Ucapan + Foto Berdua di Tengah Atas) -->
     <section class="pull-drawer" id="pullDrawer">
       <div class="letter-content">
-        <!-- Kolom Foto Berdua dengan Ibu -->
         <div class="hero-photo-frame" id="heroPhotoFrame">
-          <!-- Ganti src dengan nama file fotomu jika di-upload ke GitHub, contoh: src="foto-ibu.jpg" -->
-          <img id="heroImg" src="" alt="Foto bersama Ibu" style="display:none;" />
-          <label class="hero-photo-placeholder" id="heroPlaceholder" for="heroFileInput">
-            <span style="font-size:1.8rem;">👩‍👦</span>
-            <span>Ketuk untuk pilih foto berdua</span>
-          </label>
-          <input type="file" id="heroFileInput" accept="image/*" />
+          <img id="heroImg" src="WhatsApp Image 2026-12-22 at 10.49.00 (1).jpeg" alt="Foto bersama Ibu" />
           <div class="hero-photo-caption">Aku &amp; Ibu ❤️</div>
         </div>
 
@@ -562,10 +547,10 @@
         </p>
         <p>
           Semoga Ibu selalu diberi kesehatan, kebahagiaan, umur panjang,
-          dan dilimpahkan segala kebaikan setiap hari.
+          dan lancar rezekinya, jaya tokonya ...AAMIINN...
         </p>
         <div class="letter-sign">
-          Sayang Ibu selalu ❤️
+          Ibu tersayang, <br />dari anakmu daffa
         </div>
       </div>
 
@@ -575,26 +560,29 @@
       </div>
     </section>
 
-    <!-- 2. Modal Kolom Memory (Foto Bersama, Ukuran Otomatis) -->
+    <!-- 2. Modal Kolom Memory (Foto Bersama, Input Hanya Lewat Kode) -->
     <section class="memory-modal" id="memoryModal">
       <div class="memory-header">
-        <h2>📸 Memory Bersama</h2>
+        <h2>📸 Memory Keluarga</h2>
         <button class="btn-close" id="closeMemoryBtn">Tutup</button>
       </div>
       <div class="memory-body">
-        <div class="memory-upload-bar">
-          <label class="btn-upload" for="memoryFileInput">+ Tambah Foto Memory</label>
-          <input type="file" id="memoryFileInput" accept="image/*" multiple />
-        </div>
-
         <div class="memory-grid" id="memoryGrid">
-          <!-- Contoh item bawaan; kamu bisa ganti src dengan nama file foto di repo GitHub -->
-          <!--
           <figure class="memory-card">
-            <img src="memory-1.jpg" alt="Kenangan 1" />
-            <figcaption>Momen paling berkesan bersama Ibu ❤️</figcaption>
+            <img src="WhatsApp Image 2026-12-22 at 10.49.06.jpeg" alt="Memory 1" />
           </figure>
-          -->
+          <figure class="memory-card">
+            <img src="WhatsApp Image 2026-12-22 at 10.49.05.jpeg" alt="Memory 2" />
+          </figure>
+           <figure class="memory-card">
+            <img src="WhatsApp Image 2026-12-22 at 10.48.59.jpeg" alt="Memory 2" />
+          </figure>
+           <figure class="memory-card">
+            <img src="WhatsApp Image 2026-12-22 at 10.49.01.jpeg" alt="Memory 2" />
+          </figure>
+           <figure class="memory-card">
+            <img src="WhatsApp Image 2026-12-22 at 10.49.07.jpeg" alt="Memory 2" />
+          </figure>
         </div>
       </div>
     </section>
@@ -608,10 +596,15 @@
 
       <div class="chalkboard">
         <span>Terima kasih Ibu...</span>
-        <span>atas kasih sayangmu</span>
+        <span>atas segalanya!!</span>
       </div>
 
       <div class="popup-stage">
+        <!-- Bingkai Kisi Oval di Tengah -->
+        <div class="center-oval-frame" id="ovalFrame">
+          <img src="WhatsApp Image 2026-12-22 at 10.49.02.jpeg" alt="Foto bersama Ibu" />
+        </div>
+
         <div class="bouquet" id="bouquet">
           <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
             <g class="bloom-anim">
@@ -697,10 +690,13 @@
 
   </main>
 
+  <audio id="memoryAudio" src="BACKSOUND HARI IBU MENYENTUH HATI.mp3" loop></audio>
+
   <script>
     const stage = document.getElementById('stage');
     const popupBtn = document.getElementById('popupBtn');
     const bouquet = document.getElementById('bouquet');
+    const ovalFrame = document.getElementById('ovalFrame');
     const blocksWrap = document.getElementById('blocksWrap');
 
     const drawer = document.getElementById('pullDrawer');
@@ -712,20 +708,14 @@
     const loveBurstBtn = document.getElementById('loveBurstBtn');
     const memoryModal = document.getElementById('memoryModal');
     const closeMemoryBtn = document.getElementById('closeMemoryBtn');
+    const memoryAudio = document.getElementById('memoryAudio');
 
-    const heroFileInput = document.getElementById('heroFileInput');
-    const heroImg = document.getElementById('heroImg');
-    const heroPlaceholder = document.getElementById('heroPlaceholder');
-
-    const memoryFileInput = document.getElementById('memoryFileInput');
-    const memoryGrid = document.getElementById('memoryGrid');
-
-    // === 1. Logika Pop-Up Buket Bunga ===
     let isBouquetOpen = false;
 
     popupBtn.addEventListener('click', () => {
       isBouquetOpen = !isBouquetOpen;
       bouquet.classList.toggle('show', isBouquetOpen);
+      ovalFrame.classList.toggle('hide', isBouquetOpen);
 
       if (isBouquetOpen) {
         blocksWrap.classList.remove('popped');
@@ -760,7 +750,6 @@
       }
     }
 
-    // === 2. Logika Tarik ke Bawah (Surat Ucapan) ===
     let isDragging = false;
     let startY = 0;
     let currentOffset = 0;
@@ -810,39 +799,20 @@
       }
     });
 
-    // === 3. Tombol Hiasan Tengah ===
     openLetterBtn.addEventListener('click', () => setDrawerState(true));
-    openMemoryBtn.addEventListener('click', () => memoryModal.classList.add('open'));
-    closeMemoryBtn.addEventListener('click', () => memoryModal.classList.remove('open'));
+
+    openMemoryBtn.addEventListener('click', () => {
+      memoryModal.classList.add('open');
+      memoryAudio.play().catch(() => {});
+    });
+
+    closeMemoryBtn.addEventListener('click', () => {
+      memoryModal.classList.remove('open');
+      memoryAudio.pause();
+      memoryAudio.currentTime = 0;
+    });
+
     loveBurstBtn.addEventListener('click', spawnConfetti);
-
-    // === 4. Upload Foto Berdua (Surat) ===
-    heroFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        heroImg.src = ev.target.result;
-        heroImg.style.display = 'block';
-        heroPlaceholder.style.display = 'none';
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // === 5. Tambah Foto ke Kolom Memory ===
-    memoryFileInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      files.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const fig = document.createElement('figure');
-          fig.className = 'memory-card';
-          fig.innerHTML = `<img src="${ev.target.result}" alt="Memory bersama" /><figcaption>Kenangan indah bersama Ibu ❤️</figcaption>`;
-          memoryGrid.prepend(fig);
-        };
-        reader.readAsDataURL(file);
-      });
-    });
   </script>
 </body>
 </html>
